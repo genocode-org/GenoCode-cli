@@ -1,6 +1,6 @@
 {
   "name": "@genocode/cli",
-  "version": "0.9.5",
+  "version": "0.9.6",
   "description": "The genie command line: check, format, render, mutate, breed and morph.",
   "keywords": [
     "genocode",
@@ -32,8 +32,8 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@genocode/core": "0.11.9",
-    "@genocode/render": "0.13.7"
+    "@genocode/core": "0.11.11",
+    "@genocode/render": "0.14.0"
   },
   "bin": {
     "genie": "dist/main.js"
