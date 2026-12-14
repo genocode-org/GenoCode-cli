@@ -36,7 +36,7 @@ genie render Medusa.genie medusa.png
 ### Look at a creature
 
 - `genie check <files…>`: reports errors and warnings. For a good file it says OK and what the
-  file holds: genes, parts and variants.
+  file holds: genes, parts, variants and the kits it uses.
 - `genie genes <file>`: lists the creature's genes, with their ranges and comments.
 - `genie variants <file>`: lists the creature's variants and the genes each one sets.
 - `genie build [--json] <file>`: builds the creature and reports its shapes. `--json` prints all
@@ -101,6 +101,14 @@ with its genes named, and every other member becomes a `variant`. The result loo
 the original. It's a starting point to tidy by hand: anything it couldn't translate, such as
 textures, is marked with a `// TODO` comment and listed as it runs. No DancerDNA files are
 included here.
+
+### Kits
+
+A creature that says `use Sea` takes parts, functions, patterns and genes from the kit `Sea`.
+Every command finds it as `Sea.genie` in the creature's folder, then in a `kits` folder beside
+it; a `kit Sea { … }` block in the creature's own file comes first. `genie check` lists the kits a
+file uses, and `genie mutate`, `breed` and `morph` write the creature's values for kit genes into
+its `use` block.
 
 ### Versions
 
