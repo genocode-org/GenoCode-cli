@@ -101,6 +101,9 @@ Commands:
   --version                   print genie's version, and the versions of the GenoCode
                               language and of the renderer that draws its pictures
 
+A creature that says \`use Sea\` finds the kit Sea in Sea.genie, in its own folder or in a
+kits folder beside it.
+
 mutate, breed and morph print the new creature, or write it to out.genie. --seed makes
 the result repeatable, and --lock keeps the named genes as they are. Creatures that say
 \`breed off\` can't be mutated or bred.
@@ -130,6 +133,24 @@ export function versions(): { genie: string; core: string; render: string } {
     genie: versionIn(new URL("../package.json", import.meta.url)),
     core: of("@genocode/core"),
     render: of("@genocode/render"),
+  };
+}
+
+/**
+ * Where a file finds the kits it uses (docs/LANGUAGE.md section 3.1): `Name.genie` in its own
+ * folder, then in a `kits` folder beside it.
+ */
+export function kitsBeside(io: Io, file: string): (name: string) => string | undefined {
+  const folder = dirname(file);
+  return (name) => {
+    for (const path of [join(folder, `${name}.genie`), join(folder, "kits", `${name}.genie`)]) {
+      try {
+        return io.read(path);
+      } catch {
+        // not here: try the next place
+      }
+    }
+    return undefined;
   };
 }
 
@@ -167,6 +188,8 @@ export function run(argv: string[], io: Io = nodeIo): number {
   const option = (name: string): string | undefined =>
     rest.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
   const files = rest.filter((a) => !a.startsWith("--"));
+  const checkFile = (file: string, text: string): CheckResult =>
+    check(text, { kits: kitsBeside(io, file) });
   const read = (file: string): string | undefined => {
     try {
       return io.read(file);
@@ -202,7 +225,7 @@ ${USAGE}`);
           ok = false;
           continue;
         }
-        const result = check(text);
+        const result = checkFile(file, text);
         if (report(io, file, result.lines, result.diagnostics)) {
           io.out(describeCheck(file, result) + "\n");
         } else {
@@ -223,7 +246,7 @@ ${USAGE}`);
         }
         const result = formatText(text);
         if (result.text === undefined) {
-          report(io, file, check(text).lines, result.diagnostics);
+          report(io, file, checkFile(file, text).lines, result.diagnostics);
           ok = false;
           continue;
         }
@@ -245,7 +268,7 @@ ${USAGE}`);
       const file = files[0]!;
       const text = read(file);
       if (text === undefined) return 1;
-      const result = check(text);
+      const result = checkFile(file, text);
       if (!report(io, file, result.lines, result.diagnostics)) return 1;
       for (const line of describeGenes(result.genes)) io.out(line + "\n");
       return 0;
@@ -255,7 +278,7 @@ ${USAGE}`);
       const file = files[0]!;
       const text = read(file);
       if (text === undefined) return 1;
-      const result = check(text);
+      const result = checkFile(file, text);
       if (!report(io, file, result.lines, result.diagnostics)) return 1;
       const lines = describeVariants(result);
       if (lines.length === 0) io.out(`${result.file.name || file} has no variants\n`);
@@ -268,7 +291,7 @@ ${USAGE}`);
       for (const file of files) {
         const text = read(file);
         if (text === undefined) return 1;
-        const result = check(text);
+        const result = checkFile(file, text);
         if (!report(io, file, result.lines, result.diagnostics)) return 1;
         if (result.variants.length === 0) {
           io.out(`${file}: no variants to morph through\n`);
@@ -286,7 +309,7 @@ ${USAGE}`);
       const file = files[0]!;
       const text = read(file);
       if (text === undefined) return 1;
-      const result = check(text);
+      const result = checkFile(file, text);
       if (!report(io, file, result.lines, result.diagnostics)) return 1;
       const built = build(result);
       report(io, file, result.lines, built.diagnostics);
@@ -359,7 +382,7 @@ ${USAGE}`);
       }
       const text = read(file!);
       if (text === undefined) return 1;
-      const result = check(text);
+      const result = checkFile(file!, text);
       if (!report(io, file!, result.lines, result.diagnostics)) return 1;
       const name = option("variant");
       const variant = name === undefined ? undefined : result.variants.find((v) => v.name === name);
@@ -417,7 +440,7 @@ ${USAGE}`);
       for (const file of files.slice(0, inputs)) {
         const text = read(file);
         if (text === undefined) return 1;
-        const result = check(text);
+        const result = checkFile(file, text);
         if (!report(io, file, result.lines, result.diagnostics)) return 1;
         if (command !== "morph" && !result.breedable) {
           io.err(

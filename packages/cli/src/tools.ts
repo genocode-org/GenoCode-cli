@@ -35,6 +35,7 @@ export function describeCheck(file: string, program: CheckResult): string {
   if (program.genes.length > 0) holds.push(count(program.genes.length, "gene"));
   if (program.parts.size > 0) holds.push(count(program.parts.size, "part"));
   if (program.variants.length > 0) holds.push(count(program.variants.length, "variant"));
+  if (program.kits.length > 0) holds.push(`uses ${program.kits.map((k) => k.name).join(", ")}`);
   if (program.live) holds.push("animated");
   if (!program.breedable) holds.push("breed off");
   return `${file}: OK${warnings > 0 ? ` with ${count(warnings, "warning")}` : ""} — ${holds.join(", ")}`;

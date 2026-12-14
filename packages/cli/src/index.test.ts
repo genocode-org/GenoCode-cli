@@ -52,6 +52,39 @@ describe("genie", () => {
     expect(run(["format", "--check", "a.genie"], io)).toBe(0);
   });
 
+  it("finds kits beside the creature, then in a kits folder", () => {
+    const kit =
+      "kit Sea\n\npart tentacle(n) {\n  gene reach = 2 in 1..4\n  repeat n {\n    forward reach\n    lay\n  }\n}\n";
+    const squid = "creature Squid\nuse Sea {\n  tentacle.reach = 3\n}\n\ntentacle(2)\n";
+    for (const at of ["sea/Sea.genie", "sea/kits/Sea.genie"]) {
+      const io = memoryIo({ "sea/Squid.genie": squid, [at]: kit });
+      expect(run(["check", "sea/Squid.genie"], io)).toBe(0);
+      expect(io.stdout).toBe("sea/Squid.genie: OK — creature Squid, 1 gene, uses Sea\n");
+      expect(run(["genes", "sea/Squid.genie"], io)).toBe(0);
+      expect(io.stdout).toContain("Sea.tentacle.reach = 3 in 1..4\n");
+      expect(run(["build", "sea/Squid.genie"], io)).toBe(0);
+    }
+    const io = memoryIo({ "Squid.genie": squid });
+    expect(run(["check", "Squid.genie"], io)).toBe(1);
+    expect(io.stderr).toContain("There's no kit called `Sea`.");
+  });
+
+  it("mutates a creature's kit genes in its `use` block", () => {
+    const kit = "kit Sea\n\ngene wet = 1 in 0..2\n\npart drop {\n  lay { grow wet }\n}\n";
+    const io = memoryIo({ "Sea.genie": kit, "Dot.genie": "creature Dot\nuse Sea\n\ndrop\n" });
+    // each gene changes at most half the time, so some seeds leave it as it is.
+    const outs = [...Array(20).keys()].map((seed) => {
+      expect(run(["mutate", `--seed=${seed}`, "--strength=1", "Dot.genie", "Out.genie"], io)).toBe(
+        0,
+      );
+      return io.files["Out.genie"]!;
+    });
+    const changed = outs.filter((t) => t !== "creature Dot\nuse Sea\n\ndrop\n");
+    expect(changed.length).toBeGreaterThan(0);
+    for (const t of changed)
+      expect(t).toMatch(/^creature Dot\nuse Sea \{\n  wet = [\d.]+\n\}\n\ndrop\n$/);
+  });
+
   it("lists genes", () => {
     const io = memoryIo({ "good.genie": GOOD });
     expect(run(["genes", "good.genie"], io)).toBe(0);
