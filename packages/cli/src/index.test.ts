@@ -52,6 +52,27 @@ describe("genie", () => {
     expect(run(["format", "--check", "a.genie"], io)).toBe(0);
   });
 
+  it("bundles a creature with the kits it uses, so it checks on its own", () => {
+    const sea =
+      "kit Sea\n\npart tentacle(n) {\n  repeat n {\n    forward 1\n    lay\n  }\n}\n\npart fin() {\n  lay\n}\n";
+    const squid = "creature Squid\nuse Sea tentacle 1\n\ntentacle(2)\n";
+    const io = memoryIo({ "sea/kits/Sea.genie": sea, "sea/Squid.genie": squid });
+    expect(run(["bundle", "sea/Squid.genie", "out/Squid.genie"], io)).toBe(0);
+    const bundled = io.files["out/Squid.genie"]!;
+    expect(bundled).toBe(
+      `${squid}\nkit Sea {\n  part tentacle(n) {\n    repeat n {\n      forward 1\n      lay\n    }\n  }\n}\n`,
+    );
+    // Away from its kits folder, it still checks.
+    expect(run(["check", "out/Squid.genie"], io)).toBe(0);
+    expect(io.stderr).toBe("");
+
+    expect(run(["bundle", "out/Squid.genie"], io)).toBe(0);
+    expect(io.stdout).toContain(bundled);
+    expect(io.stderr).toBe(
+      "genie bundle: out/Squid.genie uses no kits from other files, so it's already on its own\n",
+    );
+  });
+
   it("finds kits beside the creature, then in a kits folder", () => {
     const kit =
       "kit Sea\n\npart tentacle(n) {\n  gene reach = 2 in 1..4\n  repeat n {\n    forward reach\n    lay\n  }\n}\n";
