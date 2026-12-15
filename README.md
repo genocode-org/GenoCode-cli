@@ -110,6 +110,10 @@ it; a `kit Sea { … }` block in the creature's own file comes first. `genie che
 file uses, and `genie mutate`, `breed` and `morph` write the creature's values for kit genes into
 its `use` block.
 
+`genie bundle Squid.genie Shared.genie` writes the creature with the kits it uses carried inside,
+as `kit Sea { … }` blocks that hold only the parts and versions it uses. The bundled file builds
+anywhere on its own, so it's the one to share or send.
+
 ### Versions
 
 `genie --version` prints the version of `genie`, of the GenoCode language it understands, and of

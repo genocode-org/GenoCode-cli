@@ -35,6 +35,8 @@ works with the examples below.
   from one to the other.
 - `genie format --write *.genie`: put files in the standard layout.
 - `genie build Medusa.genie`: build a creature and report its shapes.
+- `genie bundle Squid.genie Shared.genie`: the creature with the kits it uses written into it,
+  so it builds anywhere on its own.
 - `genie jumps Medusa.genie`: find where colours jump as it morphs through its variants.
 - `genie translate Old.pop New.genie`: turn a DancerDNA population file into one GenoCode
   creature, with the other members as variants.

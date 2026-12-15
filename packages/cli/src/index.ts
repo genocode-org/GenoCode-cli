@@ -19,6 +19,7 @@ import {
   mutate,
   writeGenes,
   valuesOf,
+  withKitBlocks,
   type CheckResult,
   type Diagnostic,
   type LineMap,
@@ -92,6 +93,9 @@ Commands:
                               name and kind in both are mixed, the rest keep A's values
   morph [--at=T] <a> <b> [out.genie]
                               the creature T of the way from A to B (0 to 1, default 0.5)
+  bundle <file> [out.genie]   the file with the kits it uses written into it, as
+                              \`kit Name { … }\` blocks holding only what it uses, so it
+                              builds anywhere on its own: to share or send it
   jumps <files…>              find where colours jump while a creature morphs through its
                               variants, as blends whose hues pass opposite each other do
 
@@ -480,6 +484,25 @@ ${USAGE}`);
       const text = writeGenes(program, values);
       if (out === undefined) io.out(text);
       else io.write(out, text);
+      return 0;
+    }
+
+    case "bundle": {
+      const [file, out] = files as [string | undefined, string | undefined];
+      if (file === undefined) {
+        io.err(`genie bundle: give a file\n\n${USAGE}`);
+        return 1;
+      }
+      const text = read(file);
+      if (text === undefined) return 1;
+      const result = checkFile(file, text);
+      if (!report(io, file, result.lines, result.diagnostics)) return 1;
+      const bundled = withKitBlocks(result);
+      if (bundled === text) {
+        io.err(`genie bundle: ${file} uses no kits from other files, so it's already on its own\n`);
+      }
+      if (out === undefined) io.out(bundled);
+      else io.write(out, bundled);
       return 0;
     }
 
