@@ -108,9 +108,9 @@ Commands:
 A creature that says \`use Sea\` finds the kit Sea in Sea.genie, in its own folder or in a
 kits folder beside it.
 
-mutate, breed and morph print the new creature, or write it to out.genie. --seed makes
-the result repeatable, and --lock keeps the named genes as they are. Creatures that say
-\`breed off\` can't be mutated or bred.
+mutate, breed and morph print the new creature, or write it to out.genie. For mutate
+and breed, --seed makes the result repeatable, and --lock keeps the named genes as they
+are. Creatures that say \`breed off\` can't be mutated or bred.
 `;
 
 /** The version in a package.json file, or "unknown" if it can't be read. */

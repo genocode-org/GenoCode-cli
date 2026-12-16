@@ -68,14 +68,15 @@ genie render --views=front,top Peacock.genie peacock.png
 ### Make new creatures
 
 - `genie mutate [--strength=S] <file> [out.genie]`: a variation of a creature. About four genes
-  move, by up to S of their range (0 to 1, default 0.25).
+  move, by up to S of their range (0 to 1, default 0.25), or, for a creature with variants, of how
+  far its variants spread them.
 - `genie breed <a> <b> [out.genie]`: a child of two creatures, with A's code. Genes with the same
   name and kind in both are mixed; the rest keep A's values.
 - `genie morph [--at=T] <a> <b> [out.genie]`: the creature T of the way from A to B (0 to 1,
   default 0.5).
 
-These print the new creature, or save it to `out.genie`. `--seed=N` gives the same result every
-time, and `--lock=a,b` keeps the named genes as they are. Creatures that say `breed off` can't be
+These print the new creature, or save it to `out.genie`. For `mutate` and `breed`, `--seed=N` gives
+the same result every time, and `--lock=a,b` keeps the named genes as they are. Creatures that say `breed off` can't be
 mutated or bred.
 
 ```
@@ -143,7 +144,7 @@ Contributions follow GenoCode's
 ## Releasing
 
 Bump `version` in `packages/cli/package.json`, commit, and push a tag with the same version, such
-as `v0.9.5`. The release workflow stages the new version on npm, where it waits for approval.
+as `v0.11.2`. The release workflow stages the new version on npm, where it waits for approval.
 
 ## License
 
