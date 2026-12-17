@@ -1,9 +1,10 @@
 // The genie command line: check, format, genes, variants, build and render, mutate, breed and morph
-// creatures, find colours that jump while they morph, and translate old Pop creatures.
+// creatures, find colours that jump while they morph, translate old Pop creatures, and find the
+// beats in a song.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import {
   breed,
   build,
@@ -26,6 +27,7 @@ import {
   type MusicInputs,
 } from "@genocode/core";
 import { banner } from "./banner.js";
+import { beatsText, decodeSong, findBeats, middleTempo } from "./beats.js";
 import { PopError, readPopulation } from "./pop.js";
 import { translatePopulation } from "./translate.js";
 import {
@@ -48,6 +50,11 @@ export interface Io {
   write(path: string, data: string | Uint8Array): void;
   /** Standard output is a terminal that shows colour. */
   colour?: boolean;
+  /**
+   * Reads a song's sound as left and right samples at 44.1 kHz, throwing an Error that says what
+   * went wrong. Without it, songs can't be read.
+   */
+  decode?(path: string): { left: Float32Array; right: Float32Array };
 }
 
 export const nodeIo: Io = {
@@ -57,6 +64,7 @@ export const nodeIo: Io = {
   readBytes: (p) => readFileSync(p),
   write: (p, data) => writeFileSync(p, data),
   colour: process.stdout.isTTY === true && process.env["NO_COLOR"] === undefined,
+  decode: decodeSong,
 };
 
 const USAGE = `Usage: genie <command> [options] <files…>
@@ -98,6 +106,17 @@ Commands:
                               builds anywhere on its own: to share or send it
   jumps <files…>              find where colours jump while a creature morphs through its
                               variants, as blends whose hues pass opposite each other do
+
+  beats [--out-dir=DIR] <song.mp3|wav> [out.beats]
+                              find the beats in a song as the GenoCode app hears them, and
+                              write the time of each, in seconds from the start, one a line.
+                              The file goes next to the song as <song name>.genocode.beats,
+                              or to out.beats; --out-dir puts it in the folder DIR instead,
+                              and then takes several songs. The beat finder only hears what
+                              has played so far, so it needs a few seconds to find the beat.
+                              It hears each sound about 12 ms after it starts; that delay is
+                              taken off, so each time is when the beat falls in the music.
+                              Songs are read with FFmpeg, which must be installed
 
   translate <file.pop> [out.genie]
                               a rough GenoCode version of a DancerDNA population: one
@@ -187,7 +206,15 @@ export function readMusic(text: string): Partial<MusicInputs> | string {
 
 /** Runs the command line and returns the exit code. */
 export function run(argv: string[], io: Io = nodeIo): number {
-  const [command, ...rest] = argv;
+  const [command, ...given] = argv;
+  // `--out-dir DIR` may also be written `--out-dir=DIR`.
+  const rest = given.flatMap((a, i) =>
+    a === "--out-dir" && i + 1 < given.length
+      ? []
+      : given[i - 1] === "--out-dir"
+        ? [`--out-dir=${a}`]
+        : [a],
+  );
   const flags = new Set(rest.filter((a) => a.startsWith("--")).map((a) => a.split("=")[0]!));
   const option = (name: string): string | undefined =>
     rest.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -504,6 +531,56 @@ ${USAGE}`);
       if (out === undefined) io.out(bundled);
       else io.write(out, bundled);
       return 0;
+    }
+
+    case "beats": {
+      const folder = option("out-dir");
+      if (flags.has("--out-dir") && !folder) {
+        io.err(`genie beats: give the folder to write into, as in --out-dir=beats\n`);
+        return 1;
+      }
+      if (folder === undefined && files.length > 2) {
+        io.err(
+          `genie beats: give one song and where to write its beats, or --out-dir=DIR to find the beats in several songs\n`,
+        );
+        return 1;
+      }
+      if (io.decode === undefined) {
+        io.err("genie beats: songs can't be read here\n");
+        return 1;
+      }
+      const songs = folder === undefined ? files.slice(0, 1) : files;
+      let ok = true;
+      for (const song of songs) {
+        const name = basename(song).replace(/\.[^.]+$/, "");
+        const out =
+          folder !== undefined
+            ? join(folder, `${name}.genocode.beats`)
+            : (files[1] ?? join(dirname(song), `${name}.genocode.beats`));
+        let sound;
+        try {
+          sound = io.decode(song);
+        } catch (e) {
+          io.err(`genie beats: can't read ${song}: ${(e as Error).message}\n`);
+          ok = false;
+          continue;
+        }
+        const beats = findBeats(sound.left, sound.right);
+        try {
+          io.write(out, beatsText(beats));
+        } catch {
+          io.err(`genie beats: can't write ${out}: does its folder exist?\n`);
+          ok = false;
+          continue;
+        }
+        const tempo = middleTempo(beats);
+        io.out(
+          beats.length === 0
+            ? `${song}: no beat found, so ${out} is empty\n`
+            : `${song}: ${beats.length} beat${beats.length === 1 ? "" : "s"}${tempo === undefined ? "" : `, about ${Math.round(tempo)} a minute`}, written to ${out}\n`,
+        );
+      }
+      return ok ? 0 : 1;
     }
 
     case "translate": {
