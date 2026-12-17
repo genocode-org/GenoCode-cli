@@ -38,6 +38,8 @@ works with the examples below.
 - `genie bundle Squid.genie Shared.genie`: the creature with the kits it uses written into it,
   so it builds anywhere on its own.
 - `genie jumps Medusa.genie`: find where colours jump as it morphs through its variants.
+- `genie beats Song.mp3`: find the beats in a song as the GenoCode app hears them, and write
+  their times to `Song.genocode.beats`. Needs [FFmpeg](https://ffmpeg.org).
 - `genie translate Old.pop New.genie`: turn a DancerDNA population file into one GenoCode
   creature, with the other members as variants.
 - `genie --version`: the versions of `genie`, the language and the renderer.

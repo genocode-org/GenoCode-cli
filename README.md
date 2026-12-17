@@ -94,6 +94,24 @@ only lists the files that aren't formatted, which is handy in CI.
 genie format --write *.genie
 ```
 
+### Find the beats in a song
+
+`genie beats <song.mp3|wav> [out.beats]` finds the beats in a song as the GenoCode app hears
+them, and writes the time of each, in seconds from the start, one a line. The file goes next to
+the song as `<song name>.genocode.beats`, or to `out.beats`. `--out-dir=DIR` (or `--out-dir DIR`)
+puts it in that folder instead, and then takes several songs. It's handy for comparing GenoCode's
+beat finder with others.
+
+The beat finder only hears what has played so far, as it does in the app, so it needs a few
+seconds to find the beat. It hears each sound about 12 ms after it starts; that delay is taken
+off, so each time is when the beat falls in the music. Songs are read with
+[FFmpeg](https://ffmpeg.org), which must be installed.
+
+```
+genie beats "Billie Jean.mp3"
+genie beats --out-dir=beats *.mp3
+```
+
 ### Translate a DancerDNA creature
 
 `genie translate <file.pop> [out.genie]` turns a population file from DancerDNA, the 1999
@@ -124,7 +142,8 @@ the renderer that draws its pictures.
 
 You need Node.js 22 or later (see `.nvmrc`). The language and the renderer come from npm as
 [`@genocode/core`](https://www.npmjs.com/package/@genocode/core) and
-[`@genocode/render`](https://www.npmjs.com/package/@genocode/render).
+[`@genocode/render`](https://www.npmjs.com/package/@genocode/render), and `genie beats` uses
+the beat finder in [`@genocode/music`](https://www.npmjs.com/package/@genocode/music).
 
 ```
 npm install
