@@ -34,4 +34,12 @@ describe("renderPng", () => {
     expect(built.shapes[1]!.matrix[12]).toBeCloseTo(7);
     expect([...png.slice(0, 8)]).toEqual(PNG_SIGNATURE);
   });
+
+  it("draws the creature from its own camera", () => {
+    const pillar = "creature P\nlay { grow (1, 1, 4) }\n";
+    const placed = `${pillar}branch {\n  turn up 60\n  forward 10\n  camera\n}\n`;
+    const { png, built } = renderPng(check(placed), { size: 32 });
+    expect(built.camera?.position[1]).toBeGreaterThan(8);
+    expect(png).not.toEqual(renderPng(check(pillar), { size: 32 }).png);
+  });
 });
