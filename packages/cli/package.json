@@ -1,7 +1,7 @@
 {
   "name": "@genocode/cli",
   "version": "0.12.3",
-  "description": "The genie command line: check, format, render, mutate, breed and morph.",
+  "description": "genie, a command for your terminal: check GenoCode creatures for mistakes, draw them as pictures, and make new ones by mutating, breeding and morphing.",
   "keywords": [
     "genocode",
     "creatures",
