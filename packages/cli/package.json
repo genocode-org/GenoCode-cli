@@ -1,6 +1,6 @@
 {
   "name": "@genocode/cli",
-  "version": "0.12.4",
+  "version": "0.12.5",
   "description": "genie, a command for your terminal: check GenoCode creatures for mistakes, draw them as pictures, and make new ones by mutating, breeding and morphing.",
   "keywords": [
     "genocode",
@@ -32,7 +32,7 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@genocode/core": "0.14.0",
+    "@genocode/core": "0.14.2",
     "@genocode/music": "0.1.4",
     "@genocode/render": "0.17.0"
   },

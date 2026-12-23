@@ -83,7 +83,7 @@ yaw(twist); set_colour(skin); uscale(iton(petals)); scale(stretch); lay();`),
     const b = a.replace("[1]:[0]:[2]", "[0.5]:[0]:[2]");
     const t = translate(a, b, a);
     expect(t.errors).toEqual([]);
-    expect(t.text).toContain("variant member_2 { a = 0.5 }");
+    expect(t.text).toContain("variant member_2 {\n  a = 0.5\n}");
     expect(t.text).toContain("variant member_3 {}");
     expect(centres(t.text, "member_2")[0]).toEqual([0, 0, 0.5]);
   });
