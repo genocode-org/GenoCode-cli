@@ -404,7 +404,7 @@ describe("genie", () => {
     expect(run(["translate", "Worm.pop", "Worm.genie"], io)).toBe(0);
     expect(io.files["Worm.genie"]).toContain("creature Worm\n");
     expect(io.files["Worm.genie"]).toContain("gene reach = 1 in 0..3");
-    expect(io.files["Worm.genie"]).toContain("variant member_2 { reach = 2 }");
+    expect(io.files["Worm.genie"]).toContain("variant member_2 {\n  reach = 2\n}");
     expect(run(["check", "Worm.genie"], io)).toBe(0);
     expect(run(["translate", "missing.pop"], io)).toBe(1);
   });
